@@ -1,0 +1,40 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nginx-environments
+  namespace: argocd
+
+spec:
+  generators:
+    - list:
+        elements:
+          - environment: dev
+            namespace: dev
+          - environment: qa
+            namespace: qa
+
+  template:
+    metadata:
+      name: nginx-{{environment}}
+
+    spec:
+      project: argocd
+
+      source:
+        repoURL: https://github.com/meghana46/GitOps_ArgoCD.git
+        targetRevision: main
+        path: manifests
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
+        syncOptions:
+          - CreateNamespace=true
+
